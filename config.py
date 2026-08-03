@@ -7,6 +7,9 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 DATABASE_PATH = os.path.join(BASE_DIR, "database", "resumeai.db")
 
+print("SQLite Database Path:", DATABASE_PATH)
+
+
 class Config:
     """Base configuration class."""
 
@@ -15,10 +18,8 @@ class Config:
         'dev-secret-key-change-in-production'
     )
 
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        'DATABASE_URL',
-        'sqlite:///' + DATABASE_PATH
-    )
+    # Force SQLite database (ignore DATABASE_URL)
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///' + DATABASE_PATH
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
@@ -40,20 +41,25 @@ class Config:
     SESSION_COOKIE_SAMESITE = 'Lax'
 
     PERMANENT_SESSION_LIFETIME = 60 * 60 * 24 * 7  # 7 days
+
+
 class DevelopmentConfig(Config):
     """Development configuration."""
     DEBUG = True
+
 
 class ProductionConfig(Config):
     """Production configuration."""
     DEBUG = False
     SESSION_COOKIE_SECURE = True
 
+
 class TestingConfig(Config):
     """Testing configuration."""
     TESTING = True
     SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
     WTF_CSRF_ENABLED = False
+
 
 config_map = {
     'development': DevelopmentConfig,
