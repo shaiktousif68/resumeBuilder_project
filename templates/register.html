@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Register - ResumeAI{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <i class="fas fa-user-plus auth-icon"></i>
+            <h2>Create Account</h2>
+            <p>Join ResumeAI and optimize your resume</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}" class="auth-form">
+            <div class="form-group">
+                <label for="full_name">
+                    <i class="fas fa-id-card"></i> Full Name
+                </label>
+                <input type="text" id="full_name" name="full_name"
+                       placeholder="Enter your full name"
+                       value="{{ form_data.full_name if form_data else '' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="username">
+                    <i class="fas fa-user"></i> Username <span class="required">*</span>
+                </label>
+                <input type="text" id="username" name="username"
+                       placeholder="Choose a username (3-20 characters)" required
+                       value="{{ form_data.username if form_data else '' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="email">
+                    <i class="fas fa-envelope"></i> Email <span class="required">*</span>
+                </label>
+                <input type="email" id="email" name="email"
+                       placeholder="Enter your email address" required
+                       value="{{ form_data.email if form_data else '' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="password">
+                    <i class="fas fa-lock"></i> Password <span class="required">*</span>
+                </label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password"
+                           placeholder="Min 8 characters with letters and numbers" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <small class="form-hint">Must be at least 8 characters and contain letters and numbers</small>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">
+                    <i class="fas fa-lock"></i> Confirm Password <span class="required">*</span>
+                </label>
+                <div class="password-wrapper">
+                    <input type="password" id="confirm_password" name="confirm_password"
+                           placeholder="Re-enter your password" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword('confirm_password')">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

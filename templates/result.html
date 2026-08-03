@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Results - ResumeAI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    <div class="results-header">
+        <div>
+            <h1><i class="fas fa-chart-line"></i> Analysis Results</h1>
+            <p>{{ resume.original_filename }} • Analyzed on {{ ats_score.created_at.strftime('%B %d, %Y') }}</p>
+        </div>
+        <div class="results-actions">
+            <a href="{{ url_for('report.view_report', resume_id=resume.id) }}" class="btn btn-outline">
+                <i class="fas fa-file-alt"></i> View Report
+            </a>
+            <a href="{{ url_for('report.download_report', resume_id=resume.id) }}" class="btn btn-primary">
+                <i class="fas fa-download"></i> Download PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- Overall Score -->
+    <div class="overall-score-card">
+        <div class="score-circle large" style="--score: {{ ats_score.overall_score }}%">
+            <div class="score-inner">
+                <span class="score-number">{{ "%.1f"|format(ats_score.overall_score) }}</span>
+                <span class="score-label">/100</span>
+            </div>
+        </div>
+        <div class="overall-score-info">
+            <h2>
+                {% if ats_score.overall_score >= 85 %}Excellent!
+                {% elif ats_score.overall_score >= 70 %}Good Job!
+                {% elif ats_score.overall_score >= 50 %}Room for Improvement
+                {% else %}Needs Significant Work{% endif %}
+            </h2>
+            <p>{{ report.summary if report and report.summary else 'Your resume has been analyzed across multiple dimensions.' }}</p>
+        </div>
+    </div>
+
+    <!-- Category Scores -->
+    <div class="category-scores">
+        <h2><i class="fas fa-tachometer-alt"></i> Category Scores</h2>
+        <div class="category-grid">
+            {% set categories = [
+                ('Keyword Match', ats_score.keyword_score, 'fa-key'),
+                ('Format', ats_score.format_score, 'fa-file-alt'),
+                ('Content', ats_score.content_score, 'fa-pen'),
+                ('Grammar', ats_score.grammar_score, 'fa-spell-check'),
+                ('Sections', ats_score.section_score, 'fa-list'),
+                ('Experience', ats_score.experience_score, 'fa-briefcase'),
+                ('Education', ats_score.education_score, 'fa-graduation-cap'),
+                ('Skills', ats_score.skills_score, 'fa-star')
+            ] %}
+            {% for name, score, icon in categories %}
+                <div class="category-card">
+                    <div class="category-header">
+                        <i class="fas {{ icon }}"></i>
+                        <span>{{ name }}</span>
+                    </div>
+                    <div class="category-score">
+                        <span class="score-value">{{ "%.1f"|format(score) }}</span>
+                        <span class="score-max">/100</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: {{ score }}%; background-color: {% if score >= 85 %}#4caf50{% elif score >= 70 %}#2196f3{% elif score >= 50 %}#ff9800{% else %}#f44336{% endif %};"></div>
+                    </div>
+                    <span class="category-status">
+                        {% if score >= 85 %}Excellent
+                        {% elif score >= 70 %}Good
+                        {% elif score >= 50 %}Fair
+                        {% else %}Needs Improvement{% endif %}
+                    </span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="results-grid">
+        <!-- Strengths -->
+        <div class="result-card">
+            <h2><i class="fas fa-check-circle green"></i> Strengths</h2>
+            {% if ats_score.strengths %}
+                <ul class="strengths-list">
+                    {% for strength in ats_score.strengths %}
+                        <li><i class="fas fa-check"></i> {{ strength }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="no-data">No strengths identified.</p>
+            {% endif %}
+        </div>
+
+        <!-- Improvements -->
+        <div class="result-card">
+            <h2><i class="fas fa-exclamation-circle orange"></i> Areas for Improvement</h2>
+            {% if ats_score.improvements %}
+                <ul class="improvements-list">
+                    {% for improvement in ats_score.improvements %}
+                        <li>
+                            <span class="priority-badge priority-{{ improvement.priority }}">{{ improvement.priority|upper }}</span>
+                            {{ improvement.message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="no-data">No improvements needed!</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Missing Keywords -->
+    {% if ats_score.missing_keywords %}
+    <div class="result-card">
+        <h2><i class="fas fa-key"></i> Missing Keywords</h2>
+        <p class="card-description">Consider adding these keywords to improve your ATS visibility:</p>
+        <div class="keyword-tags">
+            {% for keyword in ats_score.missing_keywords %}
+                <span class="keyword-tag">{{ keyword }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Extracted Skills -->
+    <div class="result-card">
+        <h2><i class="fas fa-star"></i> Extracted Skills ({{ skills|length }})</h2>
+        {% if skills %}
+            <div class="skills-grid">
+                {% for skill in skills %}
+                    <div class="skill-tag">
+                        <span class="skill-name">{{ skill.name }}</span>
+                        <span class="skill-cat">{{ skill.category }}</span>
+                        {% if skill.frequency > 1 %}
+                            <span class="skill-freq">{{ skill.frequency }}x</span>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="no-data">No skills detected.</p>
+        {% endif %}
+    </div>
+
+    <!-- Actions -->
+    <div class="results-actions-bottom">
+        <a href="{{ url_for('upload.upload') }}" class="btn btn-primary">
+            <i class="fas fa-upload"></i> Analyze Another Resume
+        </a>
+        <a href="{{ url_for('dashboard.history') }}" class="btn btn-outline">
+            <i class="fas fa-history"></i> View History
+        </a>
+    </div>
+</div>
+{% endblock %}

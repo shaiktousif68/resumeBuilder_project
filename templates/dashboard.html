@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - ResumeAI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div>
+            <h1>Welcome, {{ current_user.full_name or current_user.username }}!</h1>
+            <p>Here's an overview of your resume analysis</p>
+        </div>
+        <a href="{{ url_for('upload.upload') }}" class="btn btn-primary">
+            <i class="fas fa-upload"></i> Upload New Resume
+        </a>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_resumes }}</h3>
+                <p>Total Resumes</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_analyses }}</h3>
+                <p>Analyses Run</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon orange">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ avg_score }}/100</h3>
+                <p>Average Score</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="fas fa-tools"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_skills }}</h3>
+                <p>Skills Detected</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Latest Score -->
+        <div class="dashboard-card score-card">
+            <h2><i class="fas fa-trophy"></i> Latest ATS Score</h2>
+            {% if latest_score %}
+                <div class="score-display">
+                    <div class="score-circle" style="--score: {{ latest_score.overall_score }}%">
+                        <div class="score-inner">
+                            <span class="score-number">{{ "%.1f"|format(latest_score.overall_score) }}</span>
+                            <span class="score-label">/100</span>
+                        </div>
+                    </div>
+                    <div class="score-details">
+                        <span class="score-rating">
+                            {% if latest_score.overall_score >= 85 %}Excellent
+                            {% elif latest_score.overall_score >= 70 %}Good
+                            {% elif latest_score.overall_score >= 50 %}Fair
+                            {% else %}Needs Improvement{% endif %}
+                        </span>
+                        <p>Analyzed on {{ latest_score.created_at.strftime('%B %d, %Y') }}</p>
+                        <a href="{{ url_for('analysis.results', resume_id=latest_score.resume_id) }}" class="btn btn-sm btn-outline">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-chart-line"></i>
+                    <p>No analysis yet. Upload your first resume to get started!</p>
+                    <a href="{{ url_for('upload.upload') }}" class="btn btn-primary btn-sm">Upload Resume</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Score History Chart -->
+        <div class="dashboard-card">
+            <h2><i class="fas fa-chart-area"></i> Score History</h2>
+            {% if ats_scores|length > 1 %}
+                <canvas id="scoreHistoryChart" data-labels='{{ score_history.labels|tojson }}' data-scores='{{ score_history.scores|tojson }}'></canvas>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-chart-area"></i>
+                    <p>Upload and analyze more resumes to see your score history.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Category Averages Radar -->
+        <div class="dashboard-card">
+            <h2><i class="fas fa-radar"></i> Category Performance</h2>
+            {% if ats_scores %}
+                <canvas id="categoryRadarChart" data-categories='{{ category_averages|tojson }}'></canvas>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-radar"></i>
+                    <p>Analyze a resume to see category performance.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Top Skills -->
+        <div class="dashboard-card">
+            <h2><i class="fas fa-star"></i> Top Skills</h2>
+            {% if top_skills %}
+                <div class="skills-list">
+                    {% for skill in top_skills %}
+                        <div class="skill-item">
+                            <div class="skill-info">
+                                <span class="skill-name">{{ skill.name }}</span>
+                                <span class="skill-category">{{ skill.category }}</span>
+                            </div>
+                            <div class="skill-frequency">
+                                <span class="skill-count">{{ skill.frequency }}x</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-star"></i>
+                    <p>No skills detected yet.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Recent Reports -->
+        <div class="dashboard-card">
+            <h2><i class="fas fa-file-pdf"></i> Recent Reports</h2>
+            {% if recent_reports %}
+                <div class="reports-list">
+                    {% for report in recent_reports %}
+                        <div class="report-item">
+                            <div class="report-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="report-info">
+                                <h4>{{ report.title }}</h4>
+                                <p>{{ report.created_at.strftime('%B %d, %Y') }}</p>
+                            </div>
+                            <a href="{{ url_for('report.view_report', resume_id=report.resume_id) }}" class="btn btn-sm btn-outline">
+                                View
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-file-pdf"></i>
+                    <p>No reports generated yet.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Recent Resumes -->
+        <div class="dashboard-card">
+            <h2><i class="fas fa-file-upload"></i> Recent Resumes</h2>
+            {% if resumes %}
+                <div class="resumes-list">
+                    {% for resume in resumes[:5] %}
+                        <div class="resume-item">
+                            <div class="resume-icon">
+                                <i class="fas fa-file-{{ 'pdf' if resume.file_type == 'pdf' else 'word' }}"></i>
+                            </div>
+                            <div class="resume-info">
+                                <h4>{{ resume.original_filename }}</h4>
+                                <p>{{ resume.created_at.strftime('%B %d, %Y') }} • {{ resume.status }}</p>
+                            </div>
+                            <a href="{{ url_for('analysis.results', resume_id=resume.id) }}" class="btn btn-sm btn-outline">
+                                View
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-file-upload"></i>
+                    <p>No resumes uploaded yet.</p>
+                    <a href="{{ url_for('upload.upload') }}" class="btn btn-primary btn-sm">Upload Resume</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

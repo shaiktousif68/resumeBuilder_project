@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}ResumeAI - AI-Powered Resume Analyzer{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>Optimize Your Resume with AI</h1>
+        <p class="hero-subtitle">Get instant ATS score analysis, skill extraction, and personalized recommendations to land your dream job.</p>
+        <div class="hero-actions">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('upload.upload') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-upload"></i> Upload Your Resume
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-user-plus"></i> Get Started Free
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="container">
+        <h2 class="section-title">Why Choose ResumeAI?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>ATS Score Analysis</h3>
+                <p>Get a comprehensive ATS compatibility score with detailed breakdowns across 8 key categories.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-magic"></i>
+                </div>
+                <h3>Smart Skill Extraction</h3>
+                <p>Automatically identify technical skills, soft skills, and tools from your resume using AI.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-key"></i>
+                </div>
+                <h3>Keyword Matching</h3>
+                <p>Match your resume against job descriptions to find missing keywords and improve visibility.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-spell-check"></i>
+                </div>
+                <h3>Grammar Checking</h3>
+                <p>Detect grammar, spelling, and punctuation issues that could hurt your chances.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <h3>Smart Suggestions</h3>
+                <p>Receive actionable recommendations to improve your resume and increase interview chances.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-file-pdf"></i>
+                </div>
+                <h3>PDF Reports</h3>
+                <p>Download detailed analysis reports and practice with generated interview questions.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="how-it-works">
+    <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Upload Resume</h3>
+                <p>Upload your resume in PDF or DOCX format</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>AI Analysis</h3>
+                <p>Our AI analyzes your resume across multiple dimensions</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Get Results</h3>
+                <p>View your ATS score and detailed recommendations</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3>Improve & Succeed</h3>
+                <p>Apply suggestions and increase your interview chances</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div class="container">
+        <h2>Ready to Boost Your Resume?</h2>
+        <p>Join thousands of job seekers who improved their resumes with ResumeAI.</p>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('upload.upload') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-upload"></i> Upload Your Resume Now
+            </a>
+        {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-user-plus"></i> Create Free Account
+            </a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

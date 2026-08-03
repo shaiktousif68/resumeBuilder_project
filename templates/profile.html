@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - ResumeAI{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="profile-avatar">
+            <i class="fas fa-user"></i>
+        </div>
+        <div class="profile-title">
+            <h1>{{ current_user.full_name or current_user.username }}</h1>
+            <p>{{ current_user.title or 'ResumeAI User' }}</p>
+        </div>
+    </div>
+
+    <div class="profile-grid">
+        <!-- Profile Information -->
+        <div class="profile-card">
+            <h2><i class="fas fa-id-card"></i> Profile Information</h2>
+            <form method="POST" action="{{ url_for('profile.profile') }}" class="profile-form">
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" name="full_name" value="{{ current_user.full_name or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="title">Professional Title</label>
+                    <input type="text" id="title" name="title" placeholder="e.g., Senior Software Engineer" value="{{ current_user.title or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email <span class="required">*</span></label>
+                    <input type="email" id="email" name="email" value="{{ current_user.email }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="tel" id="phone" name="phone" placeholder="+1 (555) 123-4567" value="{{ current_user.phone or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" name="location" placeholder="City, State" value="{{ current_user.location or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="linkedin_url">LinkedIn URL</label>
+                    <input type="url" id="linkedin_url" name="linkedin_url" placeholder="https://linkedin.com/in/username" value="{{ current_user.linkedin_url or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="github_url">GitHub URL</label>
+                    <input type="url" id="github_url" name="github_url" placeholder="https://github.com/username" value="{{ current_user.github_url or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="website_url">Website URL</label>
+                    <input type="url" id="website_url" name="website_url" placeholder="https://yourwebsite.com" value="{{ current_user.website_url or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="bio">Bio</label>
+                    <textarea id="bio" name="bio" rows="4" placeholder="Tell us about yourself...">{{ current_user.bio or '' }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </form>
+        </div>
+
+        <!-- Change Password -->
+        <div class="profile-card">
+            <h2><i class="fas fa-lock"></i> Change Password</h2>
+            <form method="POST" action="{{ url_for('profile.change_password') }}" class="profile-form">
+                <div class="form-group">
+                    <label for="current_password">Current Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="current_password" name="current_password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('current_password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="new_password">New Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="new_password" name="new_password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('new_password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <small class="form-hint">Must be at least 8 characters with letters and numbers</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm New Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="confirm_password" name="confirm_password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirm_password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-outline">
+                    <i class="fas fa-key"></i> Update Password
+                </button>
+            </form>
+
+            <div class="account-info">
+                <h3><i class="fas fa-info-circle"></i> Account Information</h3>
+                <p><strong>Username:</strong> {{ current_user.username }}</p>
+                <p><strong>Member Since:</strong> {{ current_user.created_at.strftime('%B %d, %Y') }}</p>
+                <p><strong>Resumes Uploaded:</strong> {{ current_user.resumes.count() }}</p>
+                <p><strong>Analyses Run:</strong> {{ current_user.reports.count() }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

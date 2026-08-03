@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Report - ResumeAI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="report-container">
+    <div class="report-header">
+        <div>
+            <h1><i class="fas fa-file-alt"></i> {{ report.title }}</h1>
+            <p>Generated on {{ report.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+        </div>
+        <div class="report-actions">
+            <a href="{{ url_for('report.download_report', resume_id=resume.id) }}" class="btn btn-primary">
+                <i class="fas fa-download"></i> Download PDF
+            </a>
+            <a href="{{ url_for('analysis.results', resume_id=resume.id) }}" class="btn btn-outline">
+                <i class="fas fa-chart-line"></i> View Results
+            </a>
+        </div>
+    </div>
+
+    {% if report.content %}
+        {% set ats_data = report.content.get('ats_score', {}) %}
+        {% set skills_data = report.content.get('skills', []) %}
+        {% set grammar_data = report.content.get('grammar', {}) %}
+        {% set suggestions_data = report.content.get('suggestions', []) %}
+        {% set interview_data = report.content.get('interview_questions', []) %}
+
+        <!-- ATS Score Section -->
+        {% if ats_data %}
+        <div class="report-section">
+            <h2><i class="fas fa-trophy"></i> ATS Compatibility Score</h2>
+            <div class="report-score-summary">
+                <div class="score-circle large" style="--score: {{ ats_data.overall_score }}%">
+                    <div class="score-inner">
+                        <span class="score-number">{{ "%.1f"|format(ats_data.overall_score) }}</span>
+                        <span class="score-label">/100</span>
+                    </div>
+                </div>
+                <div class="report-score-info">
+                    {% if ats_data.summary %}
+                        <h3>{{ ats_data.summary.rating }}</h3>
+                        <p>{{ ats_data.summary.text }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if ats_data.scores %}
+            <h3>Category Breakdown</h3>
+            <div class="report-categories">
+                {% set cat_names = {
+                    'keywords': 'Keywords', 'format': 'Format', 'content': 'Content',
+                    'grammar': 'Grammar', 'sections': 'Sections', 'experience': 'Experience',
+                    'education': 'Education', 'skills': 'Skills'
+                } %}
+                {% for key, name in cat_names.items() %}
+                    {% set score = ats_data.scores.get(key, 0) %}
+                    <div class="report-category">
+                        <div class="report-category-header">
+                            <span>{{ name }}</span>
+                            <span class="report-category-score">{{ "%.1f"|format(score) }}/100</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ score }}%; background-color: {% if score >= 85 %}#4caf50{% elif score >= 70 %}#2196f3{% elif score >= 50 %}#ff9800{% else %}#f44336{% endif %};"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if ats_data.strengths %}
+            <h3><i class="fas fa-check-circle green"></i> Strengths</h3>
+            <ul class="report-list">
+                {% for strength in ats_data.strengths %}
+                    <li>{{ strength }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            {% if ats_data.improvements %}
+            <h3><i class="fas fa-exclamation-circle orange"></i> Areas for Improvement</h3>
+            <ul class="report-list">
+                {% for improvement in ats_data.improvements %}
+                    <li>
+                        <span class="priority-badge priority-{{ improvement.priority }}">{{ improvement.priority|upper }}</span>
+                        {{ improvement.message }}
+                    </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Skills Section -->
+        {% if skills_data %}
+        <div class="report-section">
+            <h2><i class="fas fa-star"></i> Extracted Skills</h2>
+            <div class="report-skills-grid">
+                {% for skill in skills_data[:20] %}
+                    <div class="report-skill-tag">
+                        <span class="skill-name">{{ skill.name }}</span>
+                        <span class="skill-cat">{{ skill.category }}</span>
+                        {% if skill.frequency > 1 %}
+                            <span class="skill-freq">{{ skill.frequency }}x</span>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Grammar Section -->
+        {% if grammar_data %}
+        <div class="report-section">
+            <h2><i class="fas fa-spell-check"></i> Grammar Analysis</h2>
+            <div class="grammar-summary">
+                <div class="grammar-score">
+                    <span class="grammar-score-value">{{ grammar_data.score }}/100</span>
+                    <span class="grammar-score-label">Grammar Score</span>
+                </div>
+                <p>{{ grammar_data.summary }}</p>
+            </div>
+            {% if grammar_data.errors %}
+            <h3>Issues Found ({{ grammar_data.errors|length }})</h3>
+            <div class="grammar-errors">
+                {% for error in grammar_data.errors[:10] %}
+                    <div class="grammar-error">
+                        <span class="error-severity severity-{{ error.severity }}">{{ error.severity|upper }}</span>
+                        <div class="error-details">
+                            <p><strong>{{ error.message }}</strong></p>
+                            {% if error.context %}
+                                <p class="error-context">"{{ error.context }}"</p>
+                            {% endif %}
+                            {% if error.suggestion %}
+                                <p class="error-suggestion"><i class="fas fa-lightbulb"></i> {{ error.suggestion }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Suggestions Section -->
+        {% if suggestions_data %}
+        <div class="report-section">
+            <h2><i class="fas fa-lightbulb"></i> Recommendations</h2>
+            <div class="suggestions-list">
+                {% for suggestion in suggestions_data %}
+                    <div class="suggestion-item">
+                        <div class="suggestion-header">
+                            <span class="priority-badge priority-{{ suggestion.priority }}">{{ suggestion.priority|upper }}</span>
+                            <h3>{{ suggestion.title }}</h3>
+                        </div>
+                        <p>{{ suggestion.description }}</p>
+                        {% if suggestion.action_items %}
+                        <ul class="action-items">
+                            {% for item in suggestion.action_items[:3] %}
+                                <li><i class="fas fa-arrow-right"></i> {{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Interview Questions Section -->
+        {% if interview_data %}
+        <div class="report-section">
+            <h2><i class="fas fa-comments"></i> Suggested Interview Questions</h2>
+            <div class="interview-questions">
+                {% for question in interview_data %}
+                    <div class="interview-question">
+                        <span class="question-number">{{ loop.index }}</span>
+                        <p>{{ question }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    {% else %}
+        <div class="empty-state large">
+            <i class="fas fa-file-alt"></i>
+            <h2>No Report Content</h2>
+            <p>This report has no content available.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}History - ResumeAI{% endblock %}
+
+{% block content %}
+<div class="history-container">
+    <div class="history-header">
+        <div>
+            <h1><i class="fas fa-history"></i> Analysis History</h1>
+            <p>View all your uploaded resumes and their analysis results</p>
+        </div>
+        <a href="{{ url_for('upload.upload') }}" class="btn btn-primary">
+            <i class="fas fa-upload"></i> Upload New Resume
+        </a>
+    </div>
+
+    {% if history_items %}
+        <div class="history-list">
+            {% for item in history_items %}
+                <div class="history-item">
+                    <div class="history-file-icon">
+                        <i class="fas fa-file-{{ 'pdf' if item.resume.file_type == 'pdf' else 'word' }}"></i>
+                    </div>
+                    <div class="history-info">
+                        <h3>{{ item.resume.original_filename }}</h3>
+                        <p>
+                            <i class="fas fa-calendar"></i> {{ item.resume.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                            <span class="separator">•</span>
+                            <i class="fas fa-file"></i> {{ item.resume.file_type|upper }}
+                            <span class="separator">•</span>
+                            <i class="fas fa-font"></i> {{ item.resume.word_count }} words
+                        </p>
+                        <span class="status-badge status-{{ item.resume.status }}">
+                            {{ item.resume.status|upper }}
+                        </span>
+                    </div>
+                    <div class="history-score">
+                        {% if item.score %}
+                            <div class="mini-score" style="--score: {{ item.score.overall_score }}%">
+                                <span class="mini-score-number">{{ "%.1f"|format(item.score.overall_score) }}</span>
+                                <span class="mini-score-label">/100</span>
+                            </div>
+                            <span class="score-status">
+                                {% if item.score.overall_score >= 85 %}Excellent
+                                {% elif item.score.overall_score >= 70 %}Good
+                                {% elif item.score.overall_score >= 50 %}Fair
+                                {% else %}Needs Work{% endif %}
+                            </span>
+                        {% else %}
+                            <span class="no-score">Not analyzed</span>
+                        {% endif %}
+                    </div>
+                    <div class="history-actions">
+                        {% if item.score %}
+                            <a href="{{ url_for('analysis.results', resume_id=item.resume.id) }}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-chart-line"></i> Results
+                            </a>
+                            <a href="{{ url_for('report.view_report', resume_id=item.resume.id) }}" class="btn btn-sm btn-outline">
+                                <i class="fas fa-file-alt"></i> Report
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('analysis.analyze', resume_id=item.resume.id) }}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-magic"></i> Analyze
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state large">
+            <i class="fas fa-history"></i>
+            <h2>No Analysis History</h2>
+            <p>You haven't uploaded any resumes yet. Start by uploading your first resume!</p>
+            <a href="{{ url_for('upload.upload') }}" class="btn btn-primary">
+                <i class="fas fa-upload"></i> Upload Your Resume
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
