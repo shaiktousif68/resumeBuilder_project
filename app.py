@@ -10,9 +10,13 @@ def create_app(config_name='default'):
     app.config.from_object(config_map.get(config_name, config_map['default']))
 
     # Ensure required directories exist
+    database_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "database")
+    os.makedirs(database_folder, exist_ok=True)
+
     for folder in [app.config['UPLOAD_FOLDER'], app.config['REPORT_FOLDER']]:
-        os.makedirs(os.path.join(folder, 'pdf'), exist_ok=True)
-        os.makedirs(os.path.join(folder, 'docx'), exist_ok=True)
+        os.makedirs(folder, exist_ok=True)
+        os.makedirs(os.path.join(folder, "pdf"), exist_ok=True)
+        os.makedirs(os.path.join(folder, "docx"), exist_ok=True)
 
     # Initialize extensions
     db.init_app(app)
