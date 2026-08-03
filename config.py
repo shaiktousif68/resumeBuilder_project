@@ -3,23 +3,43 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DATABASE_PATH = os.path.join(BASE_DIR, "database", "resumeai.db")
+
 class Config:
     """Base configuration class."""
-    SECRET_KEY = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-production')
+
+    SECRET_KEY = os.getenv(
+        'SECRET_KEY',
+        'dev-secret-key-change-in-production'
+    )
+
     SQLALCHEMY_DATABASE_URI = os.getenv(
         'DATABASE_URL',
-        'sqlite:///' + os.path.join(os.path.dirname(os.path.abspath(__file__)), 'database', 'resumeai.db')
+        'sqlite:///' + DATABASE_PATH
     )
-    SQLALCHEMY_TRACK_MODIFICATIONS = False
-    UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uploads')
-    REPORT_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reports')
-    ALLOWED_EXTENSIONS = {'pdf', 'docx'}
-    MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max upload
-    SESSION_COOKIE_SECURE = os.getenv('SESSION_COOKIE_SECURE', 'False').lower() == 'true'
-    SESSION_COOKIE_HTTPONLY = True
-    SESSION_COOKIE_SAMESITE = 'Lax'
-    PERMANENT_SESSION_LIFETIME = 60 * 60 * 24 * 7  # 7 days
 
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
+
+    REPORT_FOLDER = os.path.join(BASE_DIR, 'reports')
+
+    ALLOWED_EXTENSIONS = {'pdf', 'docx'}
+
+    MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max upload
+
+    SESSION_COOKIE_SECURE = os.getenv(
+        'SESSION_COOKIE_SECURE',
+        'False'
+    ).lower() == 'true'
+
+    SESSION_COOKIE_HTTPONLY = True
+
+    SESSION_COOKIE_SAMESITE = 'Lax'
+
+    PERMANENT_SESSION_LIFETIME = 60 * 60 * 24 * 7  # 7 days
 class DevelopmentConfig(Config):
     """Development configuration."""
     DEBUG = True
